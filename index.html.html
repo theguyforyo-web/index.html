@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyTok - Dein AI Lernassistent</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            min-height: 100vh;
+            color: #ffffff;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        nav {
+            background: linear-gradient(135deg, #ff6b00 0%, #ff8c00 100%);
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .nav-btn.active {
+            background: white;
+            color: #ff6b00;
+        }
+
+        .main-content {
+            padding: 40px 0;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: #2d2d2d;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            border: 1px solid #3d3d3d;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .card-hover {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(255, 107, 0, 0.3);
+        }
+
+        .grid {
+            display: grid;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .grid-2 {
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        }
+
+        .grid-3 {
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+
+        .grid-4 {
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        }
+
+        .btn-primary {
+            padding: 12px 24px;
+            background: #ff6b00;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-primary:hover {
+            background: #ff8c00;
+            transform: translateY(-2px);
+        }
+
+        h2 {
+            color: #ffffff;
+            margin-bottom: 16px;
+        }
+
+        h3 {
+            color: #ffffff;
+        }
+
+        p {
+            color: #b0b0b0;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="container">
+            <div class="nav-content">
+                <div class="logo">🎓 StudyTok</div>
+                <div class="nav-buttons">
+                    <button class="nav-btn active" onclick="showView('dashboard')">Dashboard</button>
+                    <button class="nav-btn" onclick="showView('chat')">AI Assistent</button>
+                    <button class="nav-btn" onclick="showView('journal')">Lerntagebuch</button>
+                    <button class="nav-btn" onclick="showView('exercises')">Übungen</button>
+                    <button class="nav-btn" onclick="showView('revision')">Revision</button>
+                    <button class="nav-btn" onclick="showView('challenge')">Freunde</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container main-content">
+        <!-- Dashboard -->
+        <div id="dashboard" class="view active">
+            <div class="card">
+                <h2>Willkommen zurück, Lernender! 👋</h2>
+                <p>Bereit für deine nächste Lerneinheit?</p>
+            </div>
+
+            <div class="grid grid-4">
+                <div class="card">
+                    <h3 style="font-size: 14px; margin-bottom: 8px;">🔥 Lernstreak</h3>
+                    <p style="font-size: 32px; font-weight: bold; color: #ff6b00;">0 Tage</p>
+                </div>
+                <div class="card">
+                    <h3 style="font-size: 14px; margin-bottom: 8px;">⭐ Gesamt-XP</h3>
+                    <p style="font-size: 32px; font-weight: bold; color: #ff8c00;" id="total-xp-display">0 XP</p>
+                </div>
+                <div class="card">
+                    <h3 style="font-size: 14px; margin-bottom: 8px;">🏆 Rang</h3>
+                    <p style="font-size: 24px; font-weight: bold; color: #ffffff;" id="rank-display">🌱 Anfänger</p>
+                </div>
+                <div class="card">
+                    <h3 style="font-size: 14px; margin-bottom: 8px;">✅ Punkte</h3>
+                    <p style="font-size: 32px; font-weight: bold; color: #10b981;" id="total-points-display">0</p>
+                </div>
+            </div>
+
+            <div id="recent-topics-section" style="display: none;">
+                <div class="card">
+                    <h3>📚 Zuletzt gelernte Themen</h3>
+                    <div id="recent-topics-list" style="margin-top: 16px;"></div>
+                </div>
+            </div>
+
+            <div class="grid grid-3">
+                <div class="card card-hover" onclick="showView('chat')">
+                    <h3>🤖 AI Lernassistent</h3>
+                    <p style="margin-top: 12px;">Stelle Fragen und lerne mit deinem persönlichen AI-Tutor</p>
+                </div>
+                <div class="card card-hover" onclick="showView('exercises')">
+                    <h3>📝 Übungen</h3>
+                    <p style="margin-top: 12px;">Teste dein Wissen mit AI-generierten Quiz-Fragen</p>
+                </div>
+                <div class="card card-hover" onclick="showView('revision')">
+                    <h3>📚 Revision</h3>
+                    <p style="margin-top: 12px;">Wiederhole mit intelligenten Lernkarten</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Chat -->
+        <div id="chat" class="view">
+            <div class="card">
+                <h2>🤖 AI Lernassistent</h2>
+                <p>Stelle mir Fragen zu jedem Thema!</p>
+            </div>
+            <div class="card">
+                <div id="chat-messages" style="min-height: 400px; max-height: 600px; overflow-y: auto; margin-bottom: 20px; padding: 20px; background: #1a1a1a; border-radius: 12px;">
+                    <div style="background: #3d3d3d; padding: 16px; border-radius: 12px; margin-bottom: 12px;">
+                        <p style="color: #ffffff;">Hallo! Ich bin dein AI-Lernassistent. Frag mich alles! 😊</p>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 12px;">
+                    <input type="text" id="chat-input" placeholder="Stelle eine Frage..." style="flex: 1; padding: 12px; background: #1a1a1a; border: 1px solid #4d4d4d; border-radius: 8px; color: #ffffff; font-size: 16px;" onkeypress="if(event.key==='Enter') sendChatMessage()">
+                    <button class="btn-primary" onclick="sendChatMessage()">Senden</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Journal -->
+        <div id="journal" class="view">
+            <div class="card">
+                <h2>📔 Lerntagebuch</h2>
+                <p>Dokumentiere deine Lernreise</p>
+                <button class="btn-primary" onclick="alert('Lerntagebuch-Feature kommt bald!')" style="margin-top: 16px;">Neuer Eintrag</button>
+            </div>
+        </div>
+
+        <!-- Exercises -->
+        <div id="exercises" class="view">
+            <div class="card">
+                <h2>📝 Übungen</h2>
+                <p style="margin-bottom: 20px;">Wähle ein Thema für dein Quiz</p>
+                <input type="text" id="quiz-topic-input" placeholder="z.B. Mathematik, Biologie, Geschichte..." style="width: 100%; padding: 12px; background: #1a1a1a; border: 1px solid #4d4d4d; border-radius: 8px; color: #ffffff; font-size: 16px; margin-bottom: 12px;">
+                <button class="btn-primary" onclick="startQuiz()">Quiz starten</button>
+            </div>
+            <div id="quiz-container" style="display: none;">
+                <div class="card">
+                    <div style="margin-bottom: 20px;">
+                        <p style="color: #ff6b00; font-weight: bold;">Frage <span id="question-num">1</span> / 5</p>
+                    </div>
+                    <div id="question-display">
+                        <p style="color: #b0b0b0; margin-bottom: 16px;">Lade Frage...</p>
+                    </div>
+                    <div id="options-display" style="display: grid; gap: 12px;"></div>
+                    <div id="result-display" style="margin-top: 20px; padding: 16px; border-radius: 8px; display: none;"></div>
+                    <button id="next-btn" class="btn-primary" onclick="loadNextQuestion()" style="margin-top: 20px; display: none;">Nächste Frage</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Revision -->
+        <div id="revision" class="view">
+            <div class="card">
+                <h2>📚 Revision & Lernkarten</h2>
+                <p>Erstelle und übe mit Lernkarten</p>
+                <button class="btn-primary" onclick="alert('Revision-Feature kommt bald!')" style="margin-top: 16px;">Neue Karte erstellen</button>
+            </div>
+        </div>
+
+        <!-- Challenge -->
+        <div id="challenge" class="view">
+            <div class="card">
+                <h2>🏆 Freunde herausfordern</h2>
+                <p>Trete gegen deine Freunde an!</p>
+                <button class="btn-primary" onclick="alert('Challenge-Feature kommt bald!')" style="margin-top: 16px;">Challenge erstellen</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== GLOBALE VARIABLEN =====
+        let totalXP = 0;
+        let totalPoints = 0;
+        let currentView = 'dashboard';
+        let chatTopics = []; // Speichert alle besprochenen Themen
+        let currentQuizTopic = '';
+        let currentQuestionIndex = 0;
+        let quizScore = 0;
+        let quizQuestions = [];
+
+        // ===== RANG-SYSTEM =====
+        const ranks = [
+            { name: 'Anfänger', min: 0, max: 1000, icon: '🌱' },
+            { name: 'Lernender', min: 1000, max: 10000, icon: '📚' },
+            { name: 'Fortgeschrittener Lerner', min: 10000, max: 50000, icon: '🎓' },
+            { name: 'Anfänger-Student', min: 50000, max: 100000, icon: '📖' },
+            { name: 'Student', min: 100000, max: 150000, icon: '🎯' },
+            { name: 'Senior Student', min: 150000, max: 500000, icon: '⭐' },
+            { name: 'Lehrer Level', min: 500000, max: 750000, icon: '💀' },
+            { name: 'Head Teacher / Direktor', min: 750000, max: 1000000, icon: '👑' },
+            { name: 'Professor', min: 1000000, max: 10000000, icon: '🏆' },
+            { name: 'Gott des Lernens', min: 10000000, max: Infinity, icon: '⚡' }
+        ];
+
+        function getCurrentRank() {
+            return ranks.find(r => totalXP >= r.min && totalXP < r.max) || ranks[ranks.length - 1];
+        }
+
+        function addXP(amount) {
+            const oldRank = getCurrentRank();
+            totalXP += amount;
+            const newRank = getCurrentRank();
+            
+            updateUI();
+            
+            if (oldRank.name !== newRank.name) {
+                setTimeout(() => {
+                    alert(`🎉 RANG AUFSTIEG! 🎉\n\nDu bist jetzt: ${newRank.icon} ${newRank.name}`);
+                }, 300);
+            }
+        }
+
+        function updateUI() {
+            const rank = getCurrentRank();
+            document.getElementById('total-xp-display').textContent = totalXP.toLocaleString('de-DE') + ' XP';
+            document.getElementById('rank-display').textContent = `${rank.icon} ${rank.name}`;
+            document.getElementById('total-points-display').textContent = totalPoints;
+        }
+
+        // ===== NAVIGATION =====
+        function showView(viewName) {
+            console.log('Switching to view:', viewName);
+            
+            // Verstecke alle Views
+            document.querySelectorAll('.view').forEach(v => {
+                v.classList.remove('active');
+            });
+            
+            // Deaktiviere alle Buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Zeige gewählte View
+            const view = document.getElementById(viewName);
+            if (view) {
+                view.classList.add('active');
+                currentView = viewName;
+                console.log('View shown:', viewName);
+            } else {
+                console.error('View not found:', viewName);
+            }
+            
+            // Aktiviere entsprechenden Button
+            const buttons = document.querySelectorAll('.nav-btn');
+            buttons.forEach(btn => {
+                if (btn.textContent.includes(getButtonText(viewName))) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        function getButtonText(viewName) {
+            const map = {
+                'dashboard': 'Dashboard',
+                'chat': 'AI Assistent',
+                'journal': 'Lerntagebuch',
+                'exercises': 'Übungen',
+                'revision': 'Revision',
+                'challenge': 'Freunde'
+            };
+            return map[viewName] || '';
+        }
+
+        // ===== CHAT-FUNKTIONEN =====
+        async function sendChatMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            
+            if (!message) return;
+            
+            const chatDiv = document.getElementById('chat-messages');
+            
+            // User Message
+            const userMsg = document.createElement('div');
+            userMsg.style.cssText = 'background: #ff6b00; padding: 16px; border-radius: 12px; margin-bottom: 12px; text-align: right;';
+            userMsg.innerHTML = `<p style="color: white;">${message}</p>`;
+            chatDiv.appendChild(userMsg);
+            
+            input.value = '';
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+            
+            // Typing Indicator
+            const typingMsg = document.createElement('div');
+            typingMsg.id = 'typing-msg';
+            typingMsg.style.cssText = 'background: #3d3d3d; padding: 16px; border-radius: 12px; margin-bottom: 12px;';
+            typingMsg.innerHTML = '<p style="color: #b0b0b0;">Denke nach...</p>';
+            chatDiv.appendChild(typingMsg);
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+            
+            try {
+                const response = await fetch("https://api.anthropic.com/v1/messages", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        model: "claude-sonnet-4-20250514",
+                        max_tokens: 1000,
+                        messages: [{
+                            role: "user",
+                            content: `Du bist ein freundlicher Lernassistent. Beantworte diese Frage klar und lehrreich:\n\n${message}`
+                        }]
+                    })
+                });
+
+                const data = await response.json();
+                document.getElementById('typing-msg').remove();
+                
+                let aiText = '';
+                if (data.content && data.content.length > 0) {
+                    aiText = data.content.filter(item => item.type === 'text').map(item => item.text).join('\n');
+                }
+                
+                // Formatiere Text
+                aiText = aiText
+                    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+                    .replace(/\n/g, '<br>');
+                
+                const aiMsg = document.createElement('div');
+                aiMsg.style.cssText = 'background: #3d3d3d; padding: 16px; border-radius: 12px; margin-bottom: 12px;';
+                aiMsg.innerHTML = `
+                    <p style="color: #ffffff;">${aiText}</p>
+                    <button onclick="saveTopicToRevision('${message.replace(/'/g, "\\'")}', \`${aiText.replace(/`/g, '\\`')}\`)" 
+                            style="margin-top: 12px; padding: 8px 16px; background: #ff6b00; color: white; border: none; border-radius: 6px; cursor: pointer; font-size: 14px;">
+                        📚 Zur Revision hinzufügen
+                    </button>
+                `;
+                chatDiv.appendChild(aiMsg);
+                chatDiv.scrollTop = chatDiv.scrollHeight;
+                
+                // Speichere Thema
+                if (!chatTopics.find(t => t.question === message)) {
+                    chatTopics.push({
+                        question: message,
+                        answer: aiText.replace(/<[^>]*>/g, ''),
+                        date: new Date()
+                    });
+                    updateRecentTopics();
+                }
+                
+                totalPoints += 10;
+                updateUI();
+                
+            } catch (error) {
+                console.error('Chat error:', error);
+                document.getElementById('typing-msg')?.remove();
+                const errorMsg = document.createElement('div');
+                errorMsg.style.cssText = 'background: #ef4444; padding: 16px; border-radius: 12px; margin-bottom: 12px;';
+                errorMsg.innerHTML = '<p style="color: white;">Fehler bei der Verbindung. Bitte versuche es erneut!</p>';
+                chatDiv.appendChild(errorMsg);
+            }
+        }
+
+        function saveTopicToRevision(question, answer) {
+            alert(`✅ Gespeichert!\n\n"${question.substring(0, 50)}..." wurde zur Revision hinzugefügt.`);
+            totalPoints += 5;
+            updateUI();
+        }
+
+        function updateRecentTopics() {
+            const section = document.getElementById('recent-topics-section');
+            const list = document.getElementById('recent-topics-list');
+            
+            if (chatTopics.length === 0) {
+                section.style.display = 'none';
+                return;
+            }
+            
+            section.style.display = 'block';
+            list.innerHTML = '';
+            
+            chatTopics.slice(-5).reverse().forEach(topic => {
+                const item = document.createElement('div');
+                item.style.cssText = 'padding: 12px; background: #1a1a1a; border-radius: 8px; margin-bottom: 8px; cursor: pointer; border: 1px solid #3d3d3d;';
+                item.innerHTML = `<p style="color: #ff6b00; font-weight: bold; font-size: 14px;">${topic.question.substring(0, 60)}...</p>`;
+                item.onclick = () => {
+                    document.getElementById('chat-input').value = topic.question;
+                    showView('chat');
+                };
+                list.appendChild(item);
+            });
+        }
+
+        // ===== QUIZ-FUNKTIONEN =====
+        async function startQuiz() {
+            const topicInput = document.getElementById('quiz-topic-input');
+            currentQuizTopic = topicInput.value.trim();
+            
+            if (!currentQuizTopic) {
+                alert('Bitte gib ein Thema ein!');
+                return;
+            }
+            
+            currentQuestionIndex = 0;
+            quizScore = 0;
+            quizQuestions = [];
+            
+            document.querySelector('#exercises > .card:first-child').style.display = 'none';
+            document.getElementById('quiz-container').style.display = 'block';
+            
+            loadNextQuestion();
+        }
+
+        async function loadNextQuestion() {
+            if (currentQuestionIndex >= 5) {
+                showQuizResults();
+                return;
+            }
+            
+            currentQuestionIndex++;
+            document.getElementById('question-num').textContent = currentQuestionIndex;
+            document.getElementById('result-display').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'none';
+            
+            const questionDiv = document.getElementById('question-display');
+            questionDiv.innerHTML = '<p style="color: #b0b0b0;">⏳ Generiere Frage...</p>';
+            
+            try {
+                const response = await fetch("https://api.anthropic.com/v1/messages", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        model: "claude-sonnet-4-20250514",
+                        max_tokens: 1000,
+                        messages: [{
+                            role: "user",
+                            content: `Erstelle eine Multiple-Choice Frage zum Thema "${currentQuizTopic}".
+
+Antworte NUR mit JSON in diesem Format (keine zusätzlichen Texte!):
+
+{
+  "question": "Die Frage",
+  "options": ["Option 1", "Option 2", "Option 3", "Option 4"],
+  "correct": 0
+}
+
+Die "correct" Zahl ist der Index der richtigen Antwort (0-3).`
+                        }]
+                    })
+                });
+
+                const data = await response.json();
+                let text = data.content.filter(item => item.type === 'text').map(item => item.text).join('\n');
+                text = text.replace(/```json\n?/g, '').replace(/```\n?/g, '').trim();
+                
+                const questionData = JSON.parse(text);
+                quizQuestions.push(questionData);
+                displayQuestion(questionData);
+                
+            } catch (error) {
+                console.error('Quiz error:', error);
+                questionDiv.innerHTML = `
+                    <p style="color: #ef4444;">❌ Fehler beim Generieren der Frage</p>
+                    <button onclick="loadNextQuestion()" class="btn-primary" style="margin-top: 12px;">Erneut versuchen</button>
+                `;
+            }
+        }
+
+        function displayQuestion(q) {
+            document.getElementById('question-display').innerHTML = `<h3 style="font-size: 20px; margin-bottom: 20px;">${q.question}</h3>`;
+            
+            const optionsDiv = document.getElementById('options-display');
+            optionsDiv.innerHTML = '';
+            
+            q.options.forEach((option, index) => {
+                const btn = document.createElement('button');
+                btn.style.cssText = 'padding: 16px; background: #1a1a1a; color: #ffffff; border: 2px solid #4d4d4d; border-radius: 8px; cursor: pointer; text-align: left; transition: all 0.2s;';
+                btn.textContent = option;
+                btn.onclick = () => selectAnswer(index, q.correct, btn);
+                btn.onmouseover = () => btn.style.borderColor = '#ff6b00';
+                btn.onmouseout = () => {
+                    if (!btn.disabled) btn.style.borderColor = '#4d4d4d';
+                };
+                optionsDiv.appendChild(btn);
+            });
+        }
+
+        function selectAnswer(selected, correct, clickedBtn) {
+            const buttons = document.querySelectorAll('#options-display button');
+            buttons.forEach(btn => btn.disabled = true);
+            
+            const resultDiv = document.getElementById('result-display');
+            resultDiv.style.display = 'block';
+            
+            if (selected === correct) {
+                clickedBtn.style.borderColor = '#10b981';
+                clickedBtn.style.background = '#064e3b';
+                resultDiv.style.background = '#064e3b';
+                resultDiv.style.border = '1px solid #10b981';
+                resultDiv.innerHTML = '<p style="color: #10b981; font-weight: bold;">✅ Richtig! +25 XP</p>';
+                quizScore++;
+                addXP(25);
+            } else {
+                clickedBtn.style.borderColor = '#ef4444';
+                clickedBtn.style.background = '#7f1d1d';
+                buttons[correct].style.borderColor = '#10b981';
+                buttons[correct].style.background = '#064e3b';
+                resultDiv.style.background = '#7f1d1d';
+                resultDiv.style.border = '1px solid #ef4444';
+                resultDiv.innerHTML = '<p style="color: #ef4444; font-weight: bold;">❌ Falsch!</p>';
+            }
+            
+            totalPoints += 20;
+            updateUI();
+            
+            if (currentQuestionIndex < 5) {
+                document.getElementById('next-btn').style.display = 'block';
+            } else {
+                setTimeout(showQuizResults, 1000);
+            }
+        }
+
+        function showQuizResults() {
+            document.getElementById('quiz-container').innerHTML = `
+                <div class="card" style="text-align: center;">
+                    <h2 style="font-size: 32px; margin-bottom: 16px;">🎉 Quiz abgeschlossen!</h2>
+                    <p style="font-size: 20px; margin-bottom: 24px;">Du hast ${quizScore} von 5 Fragen richtig beantwortet!</p>
+                    <button onclick="resetQuiz()" class="btn-primary">Neues Quiz starten</button>
+                </div>
+            `;
+        }
+
+        function resetQuiz() {
+            document.querySelector('#exercises > .card:first-child').style.display = 'block';
+            document.getElementById('quiz-container').style.display = 'none';
+            document.getElementById('quiz-topic-input').value = '';
+        }
+
+        // ===== INITIALISIERUNG =====
+        updateUI();
+        console.log('StudyTok loaded successfully!');
+    </script>
+</body>
+</html>
